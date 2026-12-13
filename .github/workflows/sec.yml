@@ -2,7 +2,6 @@ name: Build IPA
 
 on:
   push:
-    branches: [main, master]
   workflow_dispatch:
 
 jobs:
@@ -11,13 +10,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Unzip project
+        run: unzip -q -o ScreenCast.zip
+
       - name: Install XcodeGen
         run: brew install xcodegen
 
       - name: Generate Xcode project
+        working-directory: ScreenCast
         run: xcodegen generate
 
       - name: Build (unsigned)
+        working-directory: ScreenCast
         run: |
           set -o pipefail
           xcodebuild \
@@ -33,6 +37,7 @@ jobs:
             build
 
       - name: Package IPA
+        working-directory: ScreenCast
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/ScreenCast.app Payload/
@@ -41,4 +46,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ScreenCast-ipa
-          path: ScreenCast.ipa
+          path: ScreenCast/ScreenCast.ipa
