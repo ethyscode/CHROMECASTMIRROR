@@ -26,3 +26,19 @@ jobs:
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/ScreenCast.app Payload/
+          zip -qr ScreenCast.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ScreenCast-ipa
+          path: ScreenCast.ipa
